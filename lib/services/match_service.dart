@@ -29,6 +29,26 @@ class MatchService {
     return (data as List).map((e) => Match.fromJson(e)).toList();
   }
 
+  /// Matches that already took place, from [since] until now, newest first.
+  ///
+  /// The feed's own paging walks forward from the oldest open match, so recent
+  /// past matches aren't necessarily loaded — this window is fetched on its
+  /// own. It keeps `full` matches too (a match that sold out is precisely one
+  /// that got played) and drops cancelled ones.
+  Future<List<Match>> fetchRecentPastMatches({
+    required DateTime since,
+    int limit = 200,
+  }) async {
+    final data = await _matches
+        .select('*, profiles!matches_creator_id_fkey(username, avatar_url)')
+        .inFilter('status', ['open', 'full'])
+        .gte('date_time', since.toUtc().toIso8601String())
+        .lt('date_time', DateTime.now().toUtc().toIso8601String())
+        .order('date_time', ascending: false)
+        .limit(limit);
+    return (data as List).map((e) => Match.fromJson(e)).toList();
+  }
+
   // ── Realtime ──────────────────────────────────────────────────────────────
 
   Stream<Match> watchMatch(String matchId) {

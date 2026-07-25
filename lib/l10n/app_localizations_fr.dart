@@ -45,6 +45,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get next30Days => '30 jours';
 
   @override
+  String get last15Days => '15 derniers jours';
+
+  @override
   String get custom => 'Personnalisé';
 
   @override
@@ -93,6 +96,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dateNext30 => ' dans les 30 prochains jours';
+
+  @override
+  String get dateLast15 => ' sur les 15 derniers jours';
 
   @override
   String get dateThisPeriod => ' sur cette période';
@@ -934,6 +940,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get matchCancelledBanner => 'Match annulé';
+
+  @override
+  String get matchOver => 'Terminé';
+
+  @override
+  String get matchOverBanner => 'Ce match est terminé';
 
   @override
   String get cancelledBadge => 'ANNULÉ';

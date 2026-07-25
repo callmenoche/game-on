@@ -146,6 +146,10 @@ class Match {
   bool get isUnlimited => totalSpots == null;
   bool get isConfirmed => confirmedAt != null;
 
+  /// Already kicked off — joining no longer makes sense. Matches are never
+  /// closed server-side, so the feed's past-window filter surfaces these.
+  bool get isPast => dateTime.isBefore(DateTime.now());
+
   String get durationLabel {
     final h = durationMinutes ~/ 60;
     final m = durationMinutes % 60;

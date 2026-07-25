@@ -11,8 +11,40 @@ import '../services/sponsored_post_service.dart';
 import '../services/supabase_client.dart';
 import '../utils/error_helpers.dart';
 
-enum DateFilter { upcoming, today, next7, next30, custom }
+enum DateFilter { upcoming, today, next7, next30, last15, custom }
 enum FeedMode { public, groups }
+
+/// How far back [DateFilter.last15] looks.
+const pastWindow = Duration(days: 15);
+
+/// A match that kicked off in the last half hour still counts as upcoming.
+const _grace = Duration(minutes: 30);
+
+/// Whether a match at [dateTime] falls inside [filter], relative to [now].
+bool matchesDateFilter(
+  DateTime dateTime,
+  DateFilter filter, {
+  required DateTime now,
+  DateTimeRange? customRange,
+}) {
+  return switch (filter) {
+    DateFilter.upcoming => dateTime.isAfter(now.subtract(_grace)),
+    DateFilter.today => dateTime.year == now.year &&
+        dateTime.month == now.month &&
+        dateTime.day == now.day &&
+        dateTime.isAfter(now.subtract(_grace)),
+    DateFilter.next7 => dateTime.isAfter(now.subtract(_grace)) &&
+        dateTime.isBefore(now.add(const Duration(days: 7))),
+    DateFilter.next30 => dateTime.isAfter(now.subtract(_grace)) &&
+        dateTime.isBefore(now.add(const Duration(days: 30))),
+    DateFilter.last15 =>
+      dateTime.isBefore(now) && dateTime.isAfter(now.subtract(pastWindow)),
+    DateFilter.custom => customRange == null
+        ? dateTime.isAfter(now.subtract(_grace))
+        : !dateTime.isBefore(customRange.start) &&
+            !dateTime.isAfter(customRange.end.add(const Duration(days: 1))),
+  };
+}
 
 /// Lightweight participant info for the feed cards' avatar dots.
 class FeedParticipant {
@@ -31,7 +63,11 @@ class MatchProvider extends ChangeNotifier {
   Map<String, List<FeedParticipant>> _cardParticipants = {};
   bool _isLoading = false;
   bool _isLoadingMore = false;
+  bool _isLoadingPast = false;
   bool _hasMore = true;
+  /// Rows fetched by the paged feed query — the offset for the next page.
+  /// Kept apart from `_allMatches.length`, which also holds the past window.
+  int _pagedCount = 0;
   String? _error;
   SportType? _selectedSport;
   DateFilter _dateFilter = DateFilter.upcoming;
@@ -94,15 +130,19 @@ class MatchProvider extends ChangeNotifier {
   }
 
   /// Feed ordering: favorite sports first, then soonest, then closest.
+  /// On a past window "soonest" reads backwards — most recent first.
   List<Match> _sortForFeed(List<Match> list) {
     final refLat = _userLat ?? _homeLat;
     final refLng = _userLng ?? _homeLng;
+    final newestFirst = _dateFilter == DateFilter.last15;
     final sorted = List<Match>.of(list);
     sorted.sort((a, b) {
       final aFav = _favoriteSports.contains(a.sportType.name);
       final bFav = _favoriteSports.contains(b.sportType.name);
       if (aFav != bFav) return aFav ? -1 : 1;
-      final byTime = a.dateTime.compareTo(b.dateTime);
+      final byTime = newestFirst
+          ? b.dateTime.compareTo(a.dateTime)
+          : a.dateTime.compareTo(b.dateTime);
       if (byTime != 0) return byTime;
       if (refLat == null) return 0;
       final aDist = a.geoLat == null
@@ -118,6 +158,7 @@ class MatchProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
+  bool get isLoadingPast => _isLoadingPast;
   bool get hasMore => _hasMore;
   String? get error => _error;
   SportType? get selectedSport => _selectedSport;
@@ -202,10 +243,13 @@ class MatchProvider extends ChangeNotifier {
     _setLoading(true);
     try {
       _allMatches = await _service.fetchOpenMatches();
+      _pagedCount = _allMatches.length;
       _hasMore = _allMatches.length >= MatchService.pageSize;
       _error = null;
       _cardParticipants = {};
       unawaited(_loadCardParticipants(_allMatches));
+      // Realtime events re-run this and drop the past window, so pull it back.
+      if (_dateFilter == DateFilter.last15) unawaited(_loadPastWindow());
     } catch (_) {
       _error = 'could_not_load_matches';
     } finally {
@@ -218,8 +262,9 @@ class MatchProvider extends ChangeNotifier {
     _isLoadingMore = true;
     notifyListeners();
     try {
-      final more = await _service.fetchOpenMatches(offset: _allMatches.length);
-      _allMatches.addAll(more);
+      final more = await _service.fetchOpenMatches(offset: _pagedCount);
+      _pagedCount += more.length;
+      _mergeMatches(more);
       _hasMore = more.length >= MatchService.pageSize;
       _error = null;
       unawaited(_loadCardParticipants(more));
@@ -229,6 +274,34 @@ class MatchProvider extends ChangeNotifier {
       _isLoadingMore = false;
       notifyListeners();
     }
+  }
+
+  /// Loads the [DateFilter.last15] window in one bounded query and folds it
+  /// into the feed's dataset. Past matches are invisible to every other date
+  /// filter, so the extra rows can sit in [_allMatches] harmlessly.
+  Future<void> _loadPastWindow() async {
+    if (_isLoadingPast) return;
+    _isLoadingPast = true;
+    notifyListeners();
+    try {
+      final past = await _service.fetchRecentPastMatches(
+          since: DateTime.now().subtract(pastWindow));
+      final added = _mergeMatches(past);
+      unawaited(_loadCardParticipants(added));
+    } catch (_) {
+      // Non-fatal: the filter falls back to whatever the feed already loaded.
+    } finally {
+      _isLoadingPast = false;
+      notifyListeners();
+    }
+  }
+
+  /// Adds the matches of [incoming] that aren't loaded yet, and returns them.
+  List<Match> _mergeMatches(List<Match> incoming) {
+    final known = _allMatches.map((m) => m.id).toSet();
+    final fresh = incoming.where((m) => !known.contains(m.id)).toList();
+    _allMatches.addAll(fresh);
+    return fresh;
   }
 
   /// Participants of [matchId] for the feed card avatar dots
@@ -522,6 +595,7 @@ class MatchProvider extends ChangeNotifier {
   void setDateFilter(DateFilter filter) {
     _dateFilter = filter;
     notifyListeners();
+    if (filter == DateFilter.last15) unawaited(_loadPastWindow());
   }
 
   void setSearchQuery(String q) {
@@ -600,26 +674,9 @@ class MatchProvider extends ChangeNotifier {
 
   List<Match> _applyDateFilter(List<Match> list) {
     final now = DateTime.now();
-    const grace = Duration(minutes: 30);
     return list.where((m) {
-      return switch (_dateFilter) {
-        DateFilter.upcoming => m.dateTime.isAfter(now.subtract(grace)),
-        DateFilter.today =>
-          m.dateTime.year == now.year &&
-          m.dateTime.month == now.month &&
-          m.dateTime.day == now.day &&
-          m.dateTime.isAfter(now.subtract(grace)),
-        DateFilter.next7 =>
-          m.dateTime.isAfter(now.subtract(grace)) &&
-          m.dateTime.isBefore(now.add(const Duration(days: 7))),
-        DateFilter.next30 =>
-          m.dateTime.isAfter(now.subtract(grace)) &&
-          m.dateTime.isBefore(now.add(const Duration(days: 30))),
-        DateFilter.custom => _customDateRange == null
-          ? m.dateTime.isAfter(now.subtract(grace))
-          : !m.dateTime.isBefore(_customDateRange!.start) &&
-            !m.dateTime.isAfter(_customDateRange!.end.add(const Duration(days: 1))),
-      };
+      return matchesDateFilter(m.dateTime, _dateFilter,
+          now: now, customRange: _customDateRange);
     }).toList();
   }
 

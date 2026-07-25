@@ -45,6 +45,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next30Days => '30 days';
 
   @override
+  String get last15Days => 'Last 15 days';
+
+  @override
   String get custom => 'Custom';
 
   @override
@@ -93,6 +96,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateNext30 => ' in the next 30 days';
+
+  @override
+  String get dateLast15 => ' in the last 15 days';
 
   @override
   String get dateThisPeriod => ' in this period';
@@ -927,6 +933,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchCancelledBanner => 'Match cancelled';
+
+  @override
+  String get matchOver => 'Over';
+
+  @override
+  String get matchOverBanner => 'This match is over';
 
   @override
   String get cancelledBadge => 'CANCELLED';

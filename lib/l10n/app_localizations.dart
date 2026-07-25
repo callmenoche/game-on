@@ -172,6 +172,12 @@ abstract class AppLocalizations {
   /// **'30 days'**
   String get next30Days;
 
+  /// No description provided for @last15Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 15 days'**
+  String get last15Days;
+
   /// No description provided for @custom.
   ///
   /// In en, this message translates to:
@@ -255,6 +261,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' in the next 30 days'**
   String get dateNext30;
+
+  /// No description provided for @dateLast15.
+  ///
+  /// In en, this message translates to:
+  /// **' in the last 15 days'**
+  String get dateLast15;
 
   /// No description provided for @dateThisPeriod.
   ///
@@ -1863,6 +1875,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Match cancelled'**
   String get matchCancelledBanner;
+
+  /// No description provided for @matchOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get matchOver;
+
+  /// No description provided for @matchOverBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This match is over'**
+  String get matchOverBanner;
 
   /// No description provided for @cancelledBadge.
   ///

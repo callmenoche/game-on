@@ -889,6 +889,22 @@ class _ActionBar extends StatelessWidget {
             style: const TextStyle(
                 fontWeight: FontWeight.w700, color: Colors.redAccent)),
       );
+    } else if (match.isPast) {
+      child = Container(
+        height: 54,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(l.matchOverBanner,
+            style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.7))),
+      );
     } else if (isCreator) {
       child = showAddGuest
           ? SizedBox(

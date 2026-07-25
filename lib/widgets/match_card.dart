@@ -715,8 +715,10 @@ class _JoinButton extends StatelessWidget {
       );
     }
 
+    final disabled = match.isPast || match.isFull;
+
     return FilledButton(
-      onPressed: match.isFull ? null : onJoin,
+      onPressed: disabled ? null : onJoin,
       style: FilledButton.styleFrom(
         backgroundColor: GameOnBrand.saffron,
         foregroundColor: GameOnBrand.slateDark,
@@ -725,9 +727,11 @@ class _JoinButton extends StatelessWidget {
         disabledBackgroundColor: GameOnBrand.saffron.withValues(alpha: 0.25),
       ),
       child: Text(
-        match.isFull
-            ? AppLocalizations.of(context)!.full
-            : AppLocalizations.of(context)!.join,
+        match.isPast
+            ? AppLocalizations.of(context)!.matchOver
+            : match.isFull
+                ? AppLocalizations.of(context)!.full
+                : AppLocalizations.of(context)!.join,
         style: const TextStyle(fontWeight: FontWeight.w800),
       ),
     );

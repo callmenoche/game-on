@@ -382,6 +382,13 @@ class _FilterSheet extends StatelessWidget {
                 ),
                 _sheetChip(
                   context,
+                  label: l.last15Days,
+                  selected: provider.dateFilter == DateFilter.last15,
+                  icon: Icons.history_rounded,
+                  onTap: () => provider.setDateFilter(DateFilter.last15),
+                ),
+                _sheetChip(
+                  context,
                   label: _customRangeLabel(context, provider),
                   selected: provider.dateFilter == DateFilter.custom,
                   icon: Icons.date_range_rounded,
@@ -596,7 +603,8 @@ class _MatchList extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<MatchProvider>();
 
-    if (provider.isLoading && provider.matches.isEmpty) {
+    if ((provider.isLoading || provider.isLoadingPast) &&
+        provider.matches.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(color: GameOnBrand.saffron),
       );
@@ -719,6 +727,7 @@ class _EmptyState extends StatelessWidget {
       DateFilter.today    => l.dateToday,
       DateFilter.next7    => l.dateNext7,
       DateFilter.next30   => l.dateNext30,
+      DateFilter.last15   => l.dateLast15,
       DateFilter.custom   => l.dateThisPeriod,
     };
     if (hasSportFilter) return l.noMatchesSportDate(sportLabel, dateLabel);
