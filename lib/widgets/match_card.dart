@@ -44,7 +44,9 @@ class _MatchCardState extends State<MatchCard> {
     final sportColor = widget.match.sportType.color;
     final baseColor = theme.cardTheme.color ?? (isDark ? GameOnBrand.slateCard : Colors.white);
 
-    return GestureDetector(
+    return Opacity(
+      opacity: widget.match.isPast ? 0.55 : 1.0,
+      child: GestureDetector(
       onTap: widget.onTap,
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
@@ -127,6 +129,7 @@ class _MatchCardState extends State<MatchCard> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -386,6 +389,24 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFull = match.status == MatchStatus.full;
+    if (match.isPast) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          AppLocalizations.of(context)!.pastBadge,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w900,
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+            letterSpacing: 0.8,
+          ),
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

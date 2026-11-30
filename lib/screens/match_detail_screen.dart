@@ -78,6 +78,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
   Future<void> _showEditSheet(BuildContext context, Match match) async {
     final titleCtrl = TextEditingController(text: match.title ?? '');
     final descCtrl = TextEditingController(text: match.description ?? '');
+    var editDate = match.dateTime;
+    var editTime = TimeOfDay.fromDateTime(match.dateTime);
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -87,63 +89,136 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
       ),
       builder: (ctx) {
         final l = AppLocalizations.of(ctx)!;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-              20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.editMatch,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 16),
-              TextField(
-                controller: titleCtrl,
-                maxLength: 60,
-                decoration: InputDecoration(
-                  labelText: l.title,
-                  hintText: l.exampleMatchTitle,
-                  counterText: '',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descCtrl,
-                maxLines: 3,
-                maxLength: 200,
-                decoration: InputDecoration(
-                  labelText: l.descriptionOptional,
-                  hintText: l.anyDetailsForPlayers,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await context.read<MatchProvider>().updateMatchDetails(
-                          match.id,
-                          title: titleCtrl.text.trim().isEmpty
-                              ? null
-                              : titleCtrl.text.trim(),
-                          description: descCtrl.text.trim().isEmpty
-                              ? null
-                              : descCtrl.text.trim(),
-                        );
-                  },
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            Future<void> pickDate() async {
+              final picked = await showDatePicker(
+                context: ctx,
+                initialDate: editDate,
+                firstDate: DateTime.now(),
+                lastDate: DateTime.now().add(const Duration(days: 365)),
+                builder: (dctx, child) => Theme(
+                  data: Theme.of(dctx).copyWith(
+                    colorScheme: Theme.of(dctx)
+                        .colorScheme
+                        .copyWith(primary: GameOnBrand.saffron),
                   ),
-                  child: Text(l.save,
-                      style:
-                          const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  child: child!,
                 ),
+              );
+              if (picked != null) setSheetState(() => editDate = picked);
+            }
+
+            Future<void> pickTime() async {
+              final picked = await showTimePicker(
+                context: ctx,
+                initialTime: editTime,
+                builder: (tctx, child) => Theme(
+                  data: Theme.of(tctx).copyWith(
+                    colorScheme: Theme.of(tctx)
+                        .colorScheme
+                        .copyWith(primary: GameOnBrand.saffron),
+                  ),
+                  child: child!,
+                ),
+              );
+              if (picked != null) setSheetState(() => editTime = picked);
+            }
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                  20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.editMatch,
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: titleCtrl,
+                    maxLength: 60,
+                    decoration: InputDecoration(
+                      labelText: l.title,
+                      hintText: l.exampleMatchTitle,
+                      counterText: '',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: descCtrl,
+                    maxLines: 3,
+                    maxLength: 200,
+                    decoration: InputDecoration(
+                      labelText: l.descriptionOptional,
+                      hintText: l.anyDetailsForPlayers,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: pickDate,
+                          icon: const Icon(Icons.calendar_today_rounded,
+                              size: 16),
+                          label: Text(
+                            DateFormat('EEE, d MMM yyyy',
+                                    Localizations.localeOf(ctx).languageCode)
+                                .format(editDate),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: pickTime,
+                          icon: const Icon(Icons.access_time_rounded,
+                              size: 16),
+                          label: Text(editTime.format(ctx)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () async {
+                        final combined = DateTime(
+                          editDate.year,
+                          editDate.month,
+                          editDate.day,
+                          editTime.hour,
+                          editTime.minute,
+                        );
+                        Navigator.pop(ctx);
+                        await context.read<MatchProvider>().updateMatchDetails(
+                              match.id,
+                              title: titleCtrl.text.trim().isEmpty
+                                  ? null
+                                  : titleCtrl.text.trim(),
+                              description: descCtrl.text.trim().isEmpty
+                                  ? null
+                                  : descCtrl.text.trim(),
+                              dateTime: combined,
+                            );
+                      },
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: Text(l.save,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 15)),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );

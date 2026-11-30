@@ -145,9 +145,18 @@ class MatchService {
     return data != null;
   }
 
-  Future<Match> updateMatchDetails(String id, {String? title, String? description}) async {
+  Future<Match> updateMatchDetails(
+    String id, {
+    String? title,
+    String? description,
+    DateTime? dateTime,
+  }) async {
     final data = await _matches
-        .update({'title': title, 'description': description})
+        .update({
+          'title': title,
+          'description': description,
+          if (dateTime != null) 'date_time': dateTime.toUtc().toIso8601String(),
+        })
         .eq('id', id)
         .select()
         .single();

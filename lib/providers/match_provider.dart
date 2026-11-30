@@ -29,10 +29,11 @@ bool matchesDateFilter(
 }) {
   return switch (filter) {
     DateFilter.upcoming => dateTime.isAfter(now.subtract(_grace)),
+    // Includes matches that already happened today — shown dimmed with a
+    // "Past" badge (Match.isPast / match_card.dart) rather than hidden.
     DateFilter.today => dateTime.year == now.year &&
         dateTime.month == now.month &&
-        dateTime.day == now.day &&
-        dateTime.isAfter(now.subtract(_grace)),
+        dateTime.day == now.day,
     DateFilter.next7 => dateTime.isAfter(now.subtract(_grace)) &&
         dateTime.isBefore(now.add(const Duration(days: 7))),
     DateFilter.next30 => dateTime.isAfter(now.subtract(_grace)) &&
@@ -249,7 +250,9 @@ class MatchProvider extends ChangeNotifier {
       _cardParticipants = {};
       unawaited(_loadCardParticipants(_allMatches));
       // Realtime events re-run this and drop the past window, so pull it back.
-      if (_dateFilter == DateFilter.last15) unawaited(_loadPastWindow());
+      if (_dateFilter == DateFilter.last15 || _dateFilter == DateFilter.today) {
+        unawaited(_loadPastWindow());
+      }
     } catch (_) {
       _error = 'could_not_load_matches';
     } finally {
@@ -276,9 +279,11 @@ class MatchProvider extends ChangeNotifier {
     }
   }
 
-  /// Loads the [DateFilter.last15] window in one bounded query and folds it
-  /// into the feed's dataset. Past matches are invisible to every other date
-  /// filter, so the extra rows can sit in [_allMatches] harmlessly.
+  /// Loads a 15-day past window in one bounded query and folds it into the
+  /// feed's dataset — used by [DateFilter.last15] and [DateFilter.today]
+  /// (to surface today's already-happened matches). Past matches are
+  /// invisible to every other date filter, so the extra rows can sit in
+  /// [_allMatches] harmlessly.
   Future<void> _loadPastWindow() async {
     if (_isLoadingPast) return;
     _isLoadingPast = true;
@@ -465,9 +470,19 @@ class MatchProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> updateMatchDetails(String matchId, {String? title, String? description}) async {
+  Future<bool> updateMatchDetails(
+    String matchId, {
+    String? title,
+    String? description,
+    DateTime? dateTime,
+  }) async {
     try {
-      final updated = await _service.updateMatchDetails(matchId, title: title, description: description);
+      final updated = await _service.updateMatchDetails(
+        matchId,
+        title: title,
+        description: description,
+        dateTime: dateTime,
+      );
       final idx = _allMatches.indexWhere((m) => m.id == matchId);
       if (idx != -1) {
         _allMatches[idx] = updated;
@@ -595,7 +610,9 @@ class MatchProvider extends ChangeNotifier {
   void setDateFilter(DateFilter filter) {
     _dateFilter = filter;
     notifyListeners();
-    if (filter == DateFilter.last15) unawaited(_loadPastWindow());
+    if (filter == DateFilter.last15 || filter == DateFilter.today) {
+      unawaited(_loadPastWindow());
+    }
   }
 
   void setSearchQuery(String q) {

@@ -68,6 +68,7 @@
   "confirmed": "CONFIRMADO",
   "open": "ABIERTO",
   "fullBadge": "COMPLETO",
+  "pastBadge": "PASADO",
   "players": "Jugadores",
   "admin": "Admin",
 

@@ -59,10 +59,12 @@ void main() {
   });
 
   group('other filters', () {
-    test('today is same-day only, and not this morning', () {
+    test('today is same-day only, including matches already past', () {
       expect(inFilter(DateTime(2026, 7, 24, 21, 0), DateFilter.today), isTrue);
-      expect(inFilter(DateTime(2026, 7, 24, 9, 0), DateFilter.today), isFalse);
+      // Already happened today — still included (shown dimmed/"Past" in UI).
+      expect(inFilter(DateTime(2026, 7, 24, 9, 0), DateFilter.today), isTrue);
       expect(inFilter(DateTime(2026, 7, 25, 9, 0), DateFilter.today), isFalse);
+      expect(inFilter(DateTime(2026, 7, 23, 21, 0), DateFilter.today), isFalse);
     });
 
     test('custom range is inclusive of both end days', () {

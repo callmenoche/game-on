@@ -212,6 +212,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullBadge => 'FULL';
 
   @override
+  String get pastBadge => 'PAST';
+
+  @override
   String get players => 'Players';
 
   @override

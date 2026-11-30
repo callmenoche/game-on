@@ -490,6 +490,12 @@ abstract class AppLocalizations {
   /// **'FULL'**
   String get fullBadge;
 
+  /// No description provided for @pastBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PAST'**
+  String get pastBadge;
+
   /// No description provided for @players.
   ///
   /// In en, this message translates to:

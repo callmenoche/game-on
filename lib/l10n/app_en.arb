@@ -83,6 +83,7 @@
   "confirmed": "CONFIRMED",
   "open": "OPEN",
   "fullBadge": "FULL",
+  "pastBadge": "PAST",
   "players": "Players",
   "admin": "Admin",
 
