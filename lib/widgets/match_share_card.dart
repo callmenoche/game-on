@@ -257,8 +257,20 @@ Future<void> shareMatchCard(BuildContext context, Match match) async {
         name: 'gameon-match.png', mimeType: 'image/png');
     await Share.shareXFiles([file],
         text: caption, subject: l.shareMatchCardSubject);
-  } catch (_) {
+  } catch (e, st) {
+    debugPrint('shareMatchCard: image share failed, falling back to text: $e\n$st');
     if (!context.mounted) return;
-    await Share.share(caption, subject: l.shareMatchCardSubject);
+    try {
+      await Share.share(caption, subject: l.shareMatchCardSubject);
+    } catch (e2, st2) {
+      debugPrint('shareMatchCard: text share also failed: $e2\n$st2');
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.errorGeneric),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
   }
 }
