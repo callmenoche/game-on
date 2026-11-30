@@ -7,6 +7,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../l10n/app_localizations.dart';
 import '../models/group.dart';
 import '../models/match.dart';
+import '../models/profile.dart';
 import '../services/match_service.dart' show CoPlayer;
 import 'game_on_logo.dart';
 
@@ -33,6 +34,95 @@ class ProfileSectionLabel extends StatelessWidget {
   }
 }
 
+// ─── Avatar initials fallback ─────────────────────────────────────────────
+
+/// Gradient-filled circle showing a single initial — used as the avatar
+/// fallback when a profile has no photo, on both the own-profile and
+/// public-profile screens.
+class InitialsAvatar extends StatelessWidget {
+  final String initial;
+  const InitialsAvatar({super.key, required this.initial});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [GameOnBrand.saffron, Color(0xFFFF8F00)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          initial,
+          style: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w900,
+            color: GameOnBrand.slateDark,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Age / gender display line ────────────────────────────────────────────
+
+/// "27 · M" style line shown under a username, respecting the profile's own
+/// showAge/showGender privacy toggles. Renders nothing if both are hidden.
+class AgeGenderLine extends StatelessWidget {
+  final Profile profile;
+  const AgeGenderLine({super.key, required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = <String>[];
+    if (profile.showAge && profile.age != null) parts.add('${profile.age}');
+    if (profile.showGender && profile.gender != null) parts.add(profile.gender!);
+    if (parts.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Text(
+        parts.join(' · '),
+        style: TextStyle(
+          fontSize: 12,
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Empty-state box (shared by the strips below) ─────────────────────────
+
+class _EmptyStateBox extends StatelessWidget {
+  final double height;
+  final String label;
+  const _EmptyStateBox({required this.height, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13,
+          fontStyle: FontStyle.italic,
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
+        ),
+      ),
+    );
+  }
+}
+
 // ─── Activity strip (recent / upcoming) ──────────────────────────────────
 
 class ActivityStrip extends StatelessWidget {
@@ -43,23 +133,7 @@ class ActivityStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (matches.isEmpty) {
-      return Container(
-        height: 64,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          emptyLabel,
-          style: TextStyle(
-            fontSize: 13,
-            fontStyle: FontStyle.italic,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
-          ),
-        ),
-      );
+      return _EmptyStateBox(height: 108, label: emptyLabel);
     }
     return SizedBox(
       height: 108,
@@ -135,23 +209,7 @@ class TopSportsBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     if (counts.isEmpty) {
-      return Container(
-        height: 56,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          l.noActivityYet,
-          style: TextStyle(
-            fontSize: 13,
-            fontStyle: FontStyle.italic,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
-          ),
-        ),
-      );
+      return _EmptyStateBox(height: 56, label: l.noActivityYet);
     }
     final sorted = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -229,23 +287,7 @@ class ProfileGroupsStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     if (groups.isEmpty) {
-      return Container(
-        height: 56,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          l.noGroupsToShow,
-          style: TextStyle(
-            fontSize: 13,
-            fontStyle: FontStyle.italic,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
-          ),
-        ),
-      );
+      return _EmptyStateBox(height: 64, label: l.noGroupsToShow);
     }
     return SizedBox(
       height: 64,
@@ -256,52 +298,59 @@ class ProfileGroupsStrip extends StatelessWidget {
         itemBuilder: (_, i) {
           final g = groups[i];
           final canOpen = isMember(g.id);
-          return GestureDetector(
-            onTap: canOpen ? () => context.push('/groups/${g.id}') : null,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: GameOnBrand.saffron.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+          return Opacity(
+            opacity: canOpen ? 1.0 : 0.5,
+            child: GestureDetector(
+              onTap: canOpen ? () => context.push('/groups/${g.id}') : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardTheme.color,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: GameOnBrand.saffron.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                          canOpen
+                              ? Icons.group_rounded
+                              : Icons.lock_outline_rounded,
+                          size: 17,
+                          color: GameOnBrand.saffron),
                     ),
-                    child: const Icon(Icons.group_rounded,
-                        size: 17, color: GameOnBrand.saffron),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        g.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 13),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        l.nMembers(g.memberCount),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.45),
+                    const SizedBox(width: 10),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          g.name,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 13),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        Text(
+                          l.nMembers(g.memberCount),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.45),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -321,23 +370,7 @@ class TopCoPlayersStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     if (players.isEmpty) {
-      return Container(
-        height: 88,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          l.noCoPlayersYet,
-          style: TextStyle(
-            fontSize: 13,
-            fontStyle: FontStyle.italic,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35),
-          ),
-        ),
-      );
+      return _EmptyStateBox(height: 92, label: l.noCoPlayersYet);
     }
     return SizedBox(
       height: 92,

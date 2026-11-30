@@ -459,11 +459,11 @@ class _AvatarHeader extends StatelessWidget {
                           imageUrl: profile.avatarUrl!,
                           fit: BoxFit.cover,
                           placeholder: (_, __) =>
-                              _InitialsAvatar(initial: initial),
+                              InitialsAvatar(initial: initial),
                           errorWidget: (_, __, ___) =>
-                              _InitialsAvatar(initial: initial),
+                              InitialsAvatar(initial: initial),
                         )
-                      : _InitialsAvatar(initial: initial),
+                      : InitialsAvatar(initial: initial),
                 ),
               ),
               Positioned(
@@ -505,7 +505,7 @@ class _AvatarHeader extends StatelessWidget {
                     fontSize: 22, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
-              if (!editing) _AgeGenderLine(profile: profile),
+              if (!editing) AgeGenderLine(profile: profile),
               if (editing)
                 TextField(
                   controller: bioCtrl,
@@ -566,34 +566,6 @@ class _AvatarHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _InitialsAvatar extends StatelessWidget {
-  final String initial;
-  const _InitialsAvatar({required this.initial});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [GameOnBrand.saffron, Color(0xFFFF8F00)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Center(
-        child: Text(
-          initial,
-          style: const TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w900,
-            color: GameOnBrand.slateDark,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -732,31 +704,6 @@ class _SignOutButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Age / gender display line ────────────────────────────────────────────────
-
-class _AgeGenderLine extends StatelessWidget {
-  final Profile profile;
-  const _AgeGenderLine({required this.profile});
-
-  @override
-  Widget build(BuildContext context) {
-    final parts = <String>[];
-    if (profile.showAge && profile.age != null) parts.add('${profile.age}');
-    if (profile.showGender && profile.gender != null) parts.add(profile.gender!);
-    if (parts.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Text(
-        parts.join(' · '),
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
         ),
       ),
     );

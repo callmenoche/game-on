@@ -53,6 +53,7 @@
   "languageSubtitle": "Idioma de la aplicación",
   "defaultLocation": "Ubicación predeterminada",
   "defaultLocationSubtitle": "Usada al crear partidos",
+  "selectASuggestion": "Selecciona una sugerencia de la lista para guardar",
   "appearance": "Apariencia",
   "appearanceSubtitle": "Claro, oscuro o predeterminado del sistema",
 
@@ -254,6 +255,7 @@
   "openToAllGenders": "Abierto a todos",
 
   "forgotPassword": "¿Olvidaste tu contraseña?",
+  "resetPasswordPrompt": "Escribe tu correo y te enviaremos un enlace para restablecer la contraseña.",
   "resetPasswordSent": "Si existe una cuenta para ese correo, se ha enviado un enlace de restablecimiento.",
   "send": "Enviar",
 
@@ -410,8 +412,20 @@
   "matchesUpcoming": "Próximos",
   "groupPhotoOptional": "Añade una foto de grupo (opcional)",
   "mustAcceptTerms": "Acepta los Términos de servicio y la Política de privacidad para continuar",
-  "guestsCount": "{count, plural, =1{1 invitado} other{{count} invitados}}",
+  "guestsCount": "{count, plural, =0{Sin invitados} =1{1 invitado} other{{count} invitados}}",
   "@guestsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "playersCount": "{count, plural, =1{1 jugador} other{{count} jugadores}}",
+  "@playersCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "clear": "Borrar",
+  "preview": "Vista previa",
+  "gpsPinned": "GPS fijado ✓",
+  "pinGpsLocationHint": "Fijar mi ubicación GPS para el filtro de distancia",
+  "joinWithGuestsButton": "{count, plural, =0{Unirme — solo yo} =1{Unirme con 1 invitado} other{Unirme con {count} invitados}}",
+  "@joinWithGuestsButton": {
     "placeholders": { "count": { "type": "int" } }
   },
 

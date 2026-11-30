@@ -10,6 +10,7 @@ import '../providers/match_provider.dart';
 import '../utils/error_helpers.dart';
 import '../widgets/game_on_logo.dart';
 import '../widgets/match_card.dart';
+import '../widgets/profile_highlights.dart';
 import '../widgets/sponsored_card.dart';
 
 class FeedScreen extends StatefulWidget {
@@ -350,7 +351,7 @@ class _FilterSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            _sectionLabel(context, l.dateAndTime),
+            ProfileSectionLabel(l.dateAndTime),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -397,7 +398,7 @@ class _FilterSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            _sectionLabel(context, l.distanceFilter),
+            ProfileSectionLabel(l.distanceFilter),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -471,17 +472,6 @@ class _FilterSheet extends StatelessWidget {
     );
     if (range != null) provider.setCustomDateRange(range);
   }
-
-  Widget _sectionLabel(BuildContext context, String text) => Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.2,
-          color:
-              Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-        ),
-      );
 
   Widget _sheetChip(
     BuildContext context, {
@@ -786,15 +776,17 @@ class _EmptyState extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ],
-            const SizedBox(height: 6),
-            Text(
-              l.joinGroup,
-              style: TextStyle(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                fontSize: 13,
+            if (!hasSearch && !hasDistanceFilter) ...[
+              const SizedBox(height: 6),
+              Text(
+                l.joinGroup,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  fontSize: 13,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
+            ],
           ],
         ),
       ),

@@ -9,6 +9,7 @@ import '../models/group.dart';
 import '../providers/group_provider.dart';
 import '../services/group_service.dart';
 import '../widgets/game_on_logo.dart';
+import '../widgets/profile_highlights.dart';
 
 class CreateGroupScreen extends StatefulWidget {
   const CreateGroupScreen({super.key});
@@ -34,18 +35,29 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   }
 
   Future<void> _pickImage() async {
-    final xfile = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1024,
-      maxHeight: 1024,
-    );
-    if (xfile == null || !mounted) return;
-    final bytes = await xfile.readAsBytes();
-    setState(() {
-      _imageBytes = bytes;
-      _imageExt = xfile.path.split('.').last.toLowerCase();
-    });
+    try {
+      final xfile = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+      if (xfile == null || !mounted) return;
+      final bytes = await xfile.readAsBytes();
+      setState(() {
+        _imageBytes = bytes;
+        _imageExt = xfile.path.split('.').last.toLowerCase();
+      });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.errorGeneric),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _submit() async {
@@ -167,7 +179,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                           .withValues(alpha: 0.45))),
             ),
             const SizedBox(height: 24),
-            _label(l.groupName),
+            ProfileSectionLabel(l.groupName),
             const SizedBox(height: 10),
             TextFormField(
               controller: _nameCtrl,
@@ -180,7 +192,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   (v == null || v.trim().isEmpty) ? l.groupName : null,
             ),
             const SizedBox(height: 20),
-            _label(l.descriptionOptional),
+            ProfileSectionLabel(l.descriptionOptional),
             const SizedBox(height: 10),
             TextFormField(
               controller: _descCtrl,
@@ -195,7 +207,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            _label(l.groupVisibility),
+            ProfileSectionLabel(l.groupVisibility),
             const SizedBox(height: 10),
             _VisibilityPicker(
               selected: _visibility,
@@ -228,15 +240,6 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     );
   }
 
-  Widget _label(String text) => Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.2,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-        ),
-      );
 }
 
 // ─── Visibility picker ───────────────────────────────────────────────────

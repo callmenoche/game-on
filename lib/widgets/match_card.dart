@@ -42,7 +42,7 @@ class _MatchCardState extends State<MatchCard> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final sportColor = widget.match.sportType.color;
-    final baseColor = isDark ? GameOnBrand.slateCard : Colors.white;
+    final baseColor = theme.cardTheme.color ?? (isDark ? GameOnBrand.slateCard : Colors.white);
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -451,7 +451,7 @@ class _GenderBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const badgeColor = Color(0xFFAB47BC);
+    const badgeColor = GameOnBrand.genderPurple;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

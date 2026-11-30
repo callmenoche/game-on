@@ -15,6 +15,7 @@ import '../utils/app_snackbar.dart';
 import '../utils/error_helpers.dart';
 import '../widgets/game_on_logo.dart';
 import '../widgets/match_share_card.dart';
+import '../widgets/profile_highlights.dart';
 import '../widgets/report_sheet.dart';
 
 class MatchDetailScreen extends StatefulWidget {
@@ -282,9 +283,23 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
                   children: [
                     _HeroCard(match: match, participantCount: participantCount),
                     const SizedBox(height: 28),
-                    _SectionLabel(l.players),
+                    ProfileSectionLabel(l.players),
                     const SizedBox(height: 12),
-                    if (!partSnap.hasData)
+                    if (partSnap.hasError)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            l.errorGeneric,
+                            style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.5)),
+                          ),
+                        ),
+                      )
+                    else if (!partSnap.hasData)
                       const Center(
                         child: Padding(
                           padding: EdgeInsets.all(24),
@@ -1016,12 +1031,6 @@ class _JoinOptionsSheetState extends State<_JoinOptionsSheet> {
   int _guestCount = 0;
   bool _isLoading = false;
 
-  String get _guestLabel => switch (_guestCount) {
-        0 => 'No guests',
-        1 => '1 guest',
-        _ => '$_guestCount guests',
-      };
-
   Future<void> _join() async {
     setState(() => _isLoading = true);
     final provider = context.read<MatchProvider>();
@@ -1086,7 +1095,7 @@ class _JoinOptionsSheetState extends State<_JoinOptionsSheet> {
                             : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35)),
                     const SizedBox(width: 10),
                     Text(
-                      _guestLabel,
+                      l.guestsCount(_guestCount),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -1152,9 +1161,7 @@ class _JoinOptionsSheetState extends State<_JoinOptionsSheet> {
                           strokeWidth: 2.5, color: GameOnBrand.slateDark),
                     )
                   : Text(
-                      _guestCount == 0
-                          ? 'Join — just me'
-                          : 'Join with $_guestCount guest${_guestCount > 1 ? "s" : ""}',
+                      l.joinWithGuestsButton(_guestCount),
                       style: const TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w800),
                     ),
@@ -1329,27 +1336,33 @@ class _SheetStepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: enabled
-              ? GameOnBrand.saffron.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
             color: enabled
-                ? GameOnBrand.saffron.withValues(alpha: 0.5)
-                : GameOnBrand.slateLight.withValues(alpha: 0.2),
+                ? GameOnBrand.saffron.withValues(alpha: 0.15)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: enabled
+                  ? GameOnBrand.saffron.withValues(alpha: 0.5)
+                  : GameOnBrand.slateLight.withValues(alpha: 0.2),
+            ),
           ),
+          child: Icon(icon,
+              size: 16,
+              color: enabled
+                  ? GameOnBrand.saffron
+                  : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2)),
         ),
-        child: Icon(icon,
-            size: 16,
-            color: enabled
-                ? GameOnBrand.saffron
-                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2)),
       ),
     );
   }
@@ -1377,24 +1390,6 @@ class _Badge extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-        color:
-            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-      ),
-    );
-  }
-}
 
 class _StatusChip extends StatelessWidget {
   final Match match;
@@ -1459,7 +1454,7 @@ class _GenderChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const chipColor = Color(0xFFAB47BC); // purple accent
+    const chipColor = GameOnBrand.genderPurple;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

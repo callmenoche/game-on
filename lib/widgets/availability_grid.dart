@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/profile_provider.dart';
 import 'game_on_logo.dart';
+import 'profile_highlights.dart';
 
 // Day keys (DB) + reference dates for locale-aware abbreviations (Mon = 6 Jan 2025)
 const _dayKeys = [
@@ -40,7 +41,7 @@ class AvailabilityGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionLabel(l.weeklyAvailability),
+        ProfileSectionLabel(l.weeklyAvailability),
         const SizedBox(height: 4),
         Text(
           l.whenFreeToPlay,
@@ -101,6 +102,7 @@ class AvailabilityGrid extends StatelessWidget {
                                 return _SlotChip(
                                   icon: _slotIcons[j],
                                   active: active,
+                                  label: '$dayLabel ${slotLabels[j]}',
                                   onTap: () => provider.toggleSlot(
                                       dayKey, _slotKeys[j]),
                                 );
@@ -157,40 +159,47 @@ class AvailabilityGrid extends StatelessWidget {
 class _SlotChip extends StatelessWidget {
   final PhosphorIconData icon;
   final bool active;
+  final String label;
   final VoidCallback onTap;
 
   const _SlotChip({
     required this.icon,
     required this.active,
+    required this.label,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 52,
-        height: 38,
-        decoration: BoxDecoration(
-          color: active
-              ? GameOnBrand.saffron.withValues(alpha: 0.2)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 52,
+          height: 38,
+          decoration: BoxDecoration(
             color: active
-                ? GameOnBrand.saffron.withValues(alpha: 0.6)
-                : GameOnBrand.slateLight.withValues(alpha: 0.3),
+                ? GameOnBrand.saffron.withValues(alpha: 0.2)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: active
+                  ? GameOnBrand.saffron.withValues(alpha: 0.6)
+                  : GameOnBrand.slateLight.withValues(alpha: 0.3),
+            ),
           ),
-        ),
-        child: Center(
-          child: PhosphorIcon(
-            icon,
-            size: 18,
-            color: active
-                ? GameOnBrand.saffron
-                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+          child: Center(
+            child: PhosphorIcon(
+              icon,
+              size: 18,
+              color: active
+                  ? GameOnBrand.saffron
+                  : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+            ),
           ),
         ),
       ),
@@ -198,25 +207,3 @@ class _SlotChip extends StatelessWidget {
   }
 }
 
-// ─── Section label ────────────────────────────────────────────────────────────
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-        color: Theme.of(context)
-            .colorScheme
-            .onSurface
-            .withValues(alpha: 0.45),
-      ),
-    );
-  }
-}

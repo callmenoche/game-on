@@ -15,6 +15,7 @@ import '../services/profile_service.dart';
 import '../services/supabase_client.dart';
 import '../utils/app_snackbar.dart';
 import '../widgets/game_on_logo.dart';
+import '../widgets/profile_highlights.dart';
 
 /// Community tab: unified player + group search, my groups, join flows.
 class GroupsScreen extends StatefulWidget {
@@ -320,16 +321,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 10),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.2,
-          color:
-              Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-        ),
-      ),
+      child: ProfileSectionLabel(text),
     );
   }
 }

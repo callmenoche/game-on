@@ -150,9 +150,12 @@ class Match {
   /// closed server-side, so the feed's past-window filter surfaces these.
   bool get isPast => dateTime.isBefore(DateTime.now());
 
-  String get durationLabel {
-    final h = durationMinutes ~/ 60;
-    final m = durationMinutes % 60;
+  String get durationLabel => formatDuration(durationMinutes);
+
+  /// Formats a duration in minutes as e.g. "1h 30min", "45min", "2h".
+  static String formatDuration(int minutes) {
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
     if (h == 0) return '${m}min';
     if (m == 0) return '${h}h';
     return '${h}h ${m}min';

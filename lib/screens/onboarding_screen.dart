@@ -21,7 +21,6 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageController = PageController();
-  int _currentPage = 0;
 
   // Step 1 state
   final Set<String> _selectedSports = {};
@@ -60,7 +59,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
-    setState(() => _currentPage = page);
   }
 
   Future<void> _finish() async {
@@ -126,7 +124,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   }
                 }),
                 onNext: _selectedSports.isNotEmpty ? () => _goToPage(1) : null,
-                currentPage: _currentPage,
               ),
               _Step2(
                 formKey: _formKey,
@@ -137,7 +134,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onNext: () {
                   if (_formKey.currentState!.validate()) _goToPage(2);
                 },
-                currentPage: _currentPage,
               ),
               _Step3(
                 birthDate: _birthDate,
@@ -153,7 +149,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onBack: () => _goToPage(1),
                 onFinish: _finish,
                 isSubmitting: _isSubmitting,
-                currentPage: _currentPage,
               ),
             ],
           ),
@@ -169,13 +164,11 @@ class _Step1 extends StatelessWidget {
   final Set<String> selectedSports;
   final ValueChanged<String> onToggle;
   final VoidCallback? onNext;
-  final int currentPage;
 
   const _Step1({
     required this.selectedSports,
     required this.onToggle,
     required this.onNext,
-    required this.currentPage,
   });
 
   @override
@@ -291,7 +284,6 @@ class _Step2 extends StatefulWidget {
   final bool isSubmitting;
   final VoidCallback onBack;
   final VoidCallback onNext;
-  final int currentPage;
 
   const _Step2({
     required this.formKey,
@@ -300,7 +292,6 @@ class _Step2 extends StatefulWidget {
     required this.isSubmitting,
     required this.onBack,
     required this.onNext,
-    required this.currentPage,
   });
 
   @override
@@ -500,7 +491,6 @@ class _Step3 extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onFinish;
   final bool isSubmitting;
-  final int currentPage;
 
   const _Step3({
     required this.birthDate,
@@ -516,7 +506,6 @@ class _Step3 extends StatelessWidget {
     required this.onBack,
     required this.onFinish,
     required this.isSubmitting,
-    required this.currentPage,
   });
 
   Future<void> _pickDate(BuildContext context) async {

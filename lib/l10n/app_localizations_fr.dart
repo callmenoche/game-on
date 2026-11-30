@@ -172,6 +172,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get defaultLocationSubtitle => 'Utilisé lors de la création de matchs';
 
   @override
+  String get selectASuggestion =>
+      'Sélectionne une suggestion dans la liste pour enregistrer';
+
+  @override
   String get appearance => 'Apparence';
 
   @override
@@ -739,6 +743,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotPassword => 'Mot de passe oublié ?';
 
   @override
+  String get resetPasswordPrompt =>
+      'Saisis ton e-mail et nous t\'enverrons un lien de réinitialisation.';
+
+  @override
   String get resetPasswordSent =>
       'Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.';
 
@@ -1161,6 +1169,43 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count invités',
       one: '1 invité',
+      zero: 'Aucun invité',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count joueurs',
+      one: '1 joueur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Effacer';
+
+  @override
+  String get preview => 'Aperçu';
+
+  @override
+  String get gpsPinned => 'GPS épinglé ✓';
+
+  @override
+  String get pinGpsLocationHint =>
+      'Épingler ma position GPS pour le filtre de distance';
+
+  @override
+  String joinWithGuestsButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rejoindre avec $count invités',
+      one: 'Rejoindre avec 1 invité',
+      zero: 'Rejoindre — seul(e)',
     );
     return '$_temp0';
   }

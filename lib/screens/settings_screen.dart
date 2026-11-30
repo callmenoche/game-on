@@ -480,6 +480,23 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
                   },
                 ),
               ),
+            if (_suggestions.isEmpty &&
+                !_searching &&
+                _controller.text.isNotEmpty &&
+                _selectedName == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l.selectASuggestion,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -1030,9 +1047,17 @@ class _DeleteAccountDialogContentState
                     final auth = context.read<AuthProvider>();
                     final success = await auth.deleteAccount();
                     if (!context.mounted) return;
-                    Navigator.of(context).pop(); // close dialog
                     if (success) {
+                      Navigator.of(context).pop(); // close dialog
                       GoRouter.of(context).go('/login');
+                    } else {
+                      setState(() => _isDeleting = false);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l.errorGeneric),
+                          backgroundColor: Colors.redAccent,
+                        ),
+                      );
                     }
                   }
                 : null,

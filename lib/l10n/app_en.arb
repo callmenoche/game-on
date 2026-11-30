@@ -68,6 +68,7 @@
   "languageSubtitle": "App display language",
   "defaultLocation": "Default location",
   "defaultLocationSubtitle": "Used when creating matches",
+  "selectASuggestion": "Select a suggestion from the list to save",
   "appearance": "Appearance",
   "appearanceSubtitle": "Light, dark or system default",
 
@@ -299,6 +300,7 @@
   "openToAllGenders": "Open to all genders",
 
   "forgotPassword": "Forgot password?",
+  "resetPasswordPrompt": "Enter your email and we'll send you a password reset link.",
   "resetPasswordSent": "If an account exists for that email, a password reset link has been sent.",
   "send": "Send",
 
@@ -464,8 +466,20 @@
   "matchesUpcoming": "Upcoming",
   "groupPhotoOptional": "Add a group photo (optional)",
   "mustAcceptTerms": "Please accept the Terms of Service and Privacy Policy to continue",
-  "guestsCount": "{count, plural, =1{1 guest} other{{count} guests}}",
+  "guestsCount": "{count, plural, =0{No guests} =1{1 guest} other{{count} guests}}",
   "@guestsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "playersCount": "{count, plural, =1{1 player} other{{count} players}}",
+  "@playersCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "clear": "Clear",
+  "preview": "Preview",
+  "gpsPinned": "GPS pinned ✓",
+  "pinGpsLocationHint": "Pin my GPS location for distance filter",
+  "joinWithGuestsButton": "{count, plural, =0{Join — just me} =1{Join with 1 guest} other{Join with {count} guests}}",
+  "@joinWithGuestsButton": {
     "placeholders": { "count": { "type": "int" } }
   },
 

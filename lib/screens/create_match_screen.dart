@@ -15,6 +15,7 @@ import '../services/places_service.dart';
 import '../utils/app_snackbar.dart';
 import '../utils/error_helpers.dart';
 import '../widgets/game_on_logo.dart';
+import '../widgets/profile_highlights.dart';
 
 class CreateMatchScreen extends StatefulWidget {
   const CreateMatchScreen({super.key});
@@ -122,7 +123,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
           children: [
-            _SectionLabel(l.matchTitle),
+            ProfileSectionLabel(l.matchTitle),
             const SizedBox(height: 12),
             TextFormField(
               controller: _titleController,
@@ -137,7 +138,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
             const SizedBox(height: 24),
             Row(
               children: [
-                _SectionLabel(l.description),
+                ProfileSectionLabel(l.description),
                 const SizedBox(width: 8),
                 Text(
                   l.optional,
@@ -161,21 +162,21 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.sport),
+            ProfileSectionLabel(l.sport),
             const SizedBox(height: 12),
             _SportPicker(
               selected: _sport,
               onChanged: (s) => setState(() => _sport = s),
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.skillLevel),
+            ProfileSectionLabel(l.skillLevel),
             const SizedBox(height: 12),
             _SkillLevelPicker(
               selected: _skillLevel,
               onChanged: (s) => setState(() => _skillLevel = s),
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.location),
+            ProfileSectionLabel(l.location),
             const SizedBox(height: 12),
             _LocationField(
               controller: _locationController,
@@ -198,14 +199,14 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               },
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.postTo),
+            ProfileSectionLabel(l.postTo),
             const SizedBox(height: 12),
             _GroupPicker(
               selectedGroupId: _selectedGroupId,
               onChanged: (id) => setState(() => _selectedGroupId = id),
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.genderRestriction),
+            ProfileSectionLabel(l.genderRestriction),
             const SizedBox(height: 4),
             Text(l.genderRestrictionHint,
                 style: TextStyle(
@@ -222,7 +223,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                   _showGenderWarning(l.genderRestrictionSetGenderFirst),
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.dateAndTime),
+            ProfileSectionLabel(l.dateAndTime),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -244,14 +245,14 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.duration),
+            ProfileSectionLabel(l.duration),
             const SizedBox(height: 12),
             _DurationStepper(
               minutes: _durationMinutes,
               onChanged: (v) => setState(() => _durationMinutes = v),
             ),
             const SizedBox(height: 24),
-            _SectionLabel(l.players),
+            ProfileSectionLabel(l.players),
             const SizedBox(height: 12),
             // Unlimited toggle
             _UnlimitedToggle(
@@ -272,7 +273,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                 }),
               ),
               const SizedBox(height: 16),
-              _SectionLabel(l.bringFriends),
+              ProfileSectionLabel(l.bringFriends),
               const SizedBox(height: 12),
               _GuestCountStepper(
                 value: _guestCount,
@@ -410,26 +411,6 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
         ),
       );
     }
-  }
-}
-
-// ─── Section label ─────────────────────────────────────────────────────────
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.2,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-      ),
-    );
   }
 }
 
@@ -712,7 +693,7 @@ class _LocationFieldState extends State<_LocationField> {
                 .colorScheme
                 .onSurface
                 .withValues(alpha: 0.54)),
-        tooltip: 'Clear',
+        tooltip: AppLocalizations.of(context)!.clear,
         onPressed: widget.onClear,
       );
     }
@@ -725,8 +706,8 @@ class _LocationFieldState extends State<_LocationField> {
         color: widget.isGeoPinned ? GameOnBrand.saffron : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.38),
       ),
       tooltip: widget.isGeoPinned
-          ? 'GPS pinned ✓'
-          : 'Pin my GPS location for distance filter',
+          ? AppLocalizations.of(context)!.gpsPinned
+          : AppLocalizations.of(context)!.pinGpsLocationHint,
       onPressed: widget.onGpsTapped,
     );
   }
@@ -959,7 +940,7 @@ class _SpotsStepper extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            '$value players',
+            AppLocalizations.of(context)!.playersCount(value),
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
           Row(
@@ -1007,12 +988,6 @@ class _GuestCountStepper extends StatelessWidget {
     required this.onChanged,
   });
 
-  String get _label => switch (value) {
-        0 => 'No guests',
-        1 => '1 guest',
-        _ => '$value guests',
-      };
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1040,7 +1015,7 @@ class _GuestCountStepper extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                _label,
+                AppLocalizations.of(context)!.guestsCount(value),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
@@ -1094,28 +1069,34 @@ class _StepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: enabled
-              ? GameOnBrand.saffron.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
             color: enabled
-                ? GameOnBrand.saffron.withValues(alpha: 0.5)
-                : GameOnBrand.slateLight.withValues(alpha: 0.2),
+                ? GameOnBrand.saffron.withValues(alpha: 0.15)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: enabled
+                  ? GameOnBrand.saffron.withValues(alpha: 0.5)
+                  : GameOnBrand.slateLight.withValues(alpha: 0.2),
+            ),
           ),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: enabled
-              ? GameOnBrand.saffron
-              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+          child: Icon(
+            icon,
+            size: 18,
+            color: enabled
+                ? GameOnBrand.saffron
+                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+          ),
         ),
       ),
     );
@@ -1225,14 +1206,6 @@ class _MatchPreview extends StatelessWidget {
     this.allowedGenders = const {},
   });
 
-  String get _durationLabel {
-    final h = durationMinutes ~/ 60;
-    final m = durationMinutes % 60;
-    if (h == 0) return '${m}min';
-    if (m == 0) return '${h}h';
-    return '${h}h ${m}min';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -1241,7 +1214,7 @@ class _MatchPreview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionLabel('Preview'),
+        ProfileSectionLabel(l.preview),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
@@ -1361,7 +1334,7 @@ class _MatchPreview extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)),
                   const SizedBox(width: 3),
                   Text(
-                    _durationLabel,
+                    Match.formatDuration(durationMinutes),
                     style: TextStyle(
                         fontSize: 12,
                         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5)),
@@ -1448,20 +1421,17 @@ class _MatchPreview extends StatelessWidget {
                         ),
                       ],
                     ),
-                  FilledButton(
-                    onPressed: null,
-                    style: FilledButton.styleFrom(
-                      backgroundColor:
-                          GameOnBrand.saffron.withValues(alpha: 0.25),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 10),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: GameOnBrand.saffron.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(AppLocalizations.of(context)!.join,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: GameOnBrand.saffron)),
+                            color: GameOnBrand.saffron.withValues(alpha: 0.6))),
                   ),
                 ],
               ),
@@ -1480,14 +1450,6 @@ class _DurationStepper extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   const _DurationStepper({required this.minutes, required this.onChanged});
-
-  String get _label {
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    if (h == 0) return '${m}min';
-    if (m == 0) return '${h}h';
-    return '${h}h ${m}min';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1523,7 +1485,7 @@ class _DurationStepper extends StatelessWidget {
           SizedBox(
             width: 60,
             child: Text(
-              _label,
+              Match.formatDuration(minutes),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 16,

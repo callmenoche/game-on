@@ -28,7 +28,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
   final _groupService = GroupService();
   final _matchService = MatchService();
   Map<String, dynamic> _members = {};
-  List<Map<String, String>> _pendingRequests = [];
+  List<Map<String, String?>> _pendingRequests = [];
   ({int completed, int upcoming})? _matchCounts;
   bool _loadingMembers = false;
   bool _uploadingImage = false;
@@ -414,15 +414,20 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                           radius: 20,
                           backgroundColor:
                               GameOnBrand.saffron.withValues(alpha: 0.2),
-                          child: Text(
-                            r['username']!.isNotEmpty
-                                ? r['username']![0].toUpperCase()
-                                : '?',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: GameOnBrand.saffron,
-                            ),
-                          ),
+                          backgroundImage: r['avatarUrl'] != null
+                              ? CachedNetworkImageProvider(r['avatarUrl']!)
+                              : null,
+                          child: r['avatarUrl'] == null
+                              ? Text(
+                                  r['username']!.isNotEmpty
+                                      ? r['username']![0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: GameOnBrand.saffron,
+                                  ),
+                                )
+                              : null,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -491,6 +496,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
               ..._members.entries.map((entry) {
                 final info = entry.value as Map<String, dynamic>;
                 final username = info['username'] as String;
+                final avatarUrl = info['avatarUrl'] as String?;
                 final role = info['role'] as String;
                 final isAdmin = role == 'admin';
                 return Padding(
@@ -501,15 +507,20 @@ class _GroupDetailScreenState extends State<GroupDetailScreen> {
                         radius: 20,
                         backgroundColor:
                             GameOnBrand.saffron.withValues(alpha: 0.2),
-                        child: Text(
-                          username.isNotEmpty
-                              ? username[0].toUpperCase()
-                              : '?',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: GameOnBrand.saffron,
-                          ),
-                        ),
+                        backgroundImage: avatarUrl != null
+                            ? CachedNetworkImageProvider(avatarUrl)
+                            : null,
+                        child: avatarUrl == null
+                            ? Text(
+                                username.isNotEmpty
+                                    ? username[0].toUpperCase()
+                                    : '?',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: GameOnBrand.saffron,
+                                ),
+                              )
+                            : null,
                       ),
                       const SizedBox(width: 12),
                       Expanded(

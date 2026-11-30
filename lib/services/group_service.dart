@@ -130,8 +130,8 @@ class GroupService {
   }
 
   /// Pending requests of [groupId] with usernames — admin view.
-  /// Returns [{id, userId, username}].
-  Future<List<Map<String, String>>> fetchPendingRequests(
+  /// Returns [{id, userId, username, avatarUrl}].
+  Future<List<Map<String, String?>>> fetchPendingRequests(
       String groupId) async {
     final data = await _requests
         .select('id, user_id')
@@ -142,18 +142,22 @@ class GroupService {
     if (rows.isEmpty) return [];
     final userIds = rows.map((r) => r['user_id'] as String).toList();
     final profiles = await SupabaseService.table('profiles')
-        .select('id, username')
+        .select('id, username, avatar_url')
         .inFilter('id', userIds);
-    final names = {
+    final profileMap = {
       for (final p in profiles as List)
-        p['id'] as String: p['username'] as String? ?? 'Player'
+        p['id'] as String: (
+          username: p['username'] as String? ?? 'Player',
+          avatarUrl: p['avatar_url'] as String?,
+        )
     };
     return [
       for (final r in rows)
         {
           'id': r['id'] as String,
           'userId': r['user_id'] as String,
-          'username': names[r['user_id']] ?? 'Player',
+          'username': profileMap[r['user_id']]?.username ?? 'Player',
+          'avatarUrl': profileMap[r['user_id']]?.avatarUrl,
         }
     ];
   }

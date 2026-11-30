@@ -406,6 +406,12 @@ abstract class AppLocalizations {
   /// **'Used when creating matches'**
   String get defaultLocationSubtitle;
 
+  /// No description provided for @selectASuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a suggestion from the list to save'**
+  String get selectASuggestion;
+
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
@@ -1492,6 +1498,12 @@ abstract class AppLocalizations {
   /// **'Forgot password?'**
   String get forgotPassword;
 
+  /// No description provided for @resetPasswordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we\'ll send you a password reset link.'**
+  String get resetPasswordPrompt;
+
   /// No description provided for @resetPasswordSent.
   ///
   /// In en, this message translates to:
@@ -2257,8 +2269,44 @@ abstract class AppLocalizations {
   /// No description provided for @guestsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 guest} other{{count} guests}}'**
+  /// **'{count, plural, =0{No guests} =1{1 guest} other{{count} guests}}'**
   String guestsCount(int count);
+
+  /// No description provided for @playersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
+  String playersCount(int count);
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @gpsPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS pinned ✓'**
+  String get gpsPinned;
+
+  /// No description provided for @pinGpsLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin my GPS location for distance filter'**
+  String get pinGpsLocationHint;
+
+  /// No description provided for @joinWithGuestsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Join — just me} =1{Join with 1 guest} other{Join with {count} guests}}'**
+  String joinWithGuestsButton(int count);
 
   /// No description provided for @reportUser.
   ///

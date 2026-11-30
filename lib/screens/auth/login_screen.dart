@@ -49,7 +49,6 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final pendingEmail =
         context.watch<AuthProvider>().pendingConfirmationEmail;
 
@@ -69,9 +68,9 @@ class _LoginScreenState extends State<LoginScreen>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const SizedBox(height: 48),
-                          _buildHeader(theme),
+                          _buildHeader(),
                           const SizedBox(height: 36),
-                          _buildTabBar(theme),
+                          _buildTabBar(),
                           const SizedBox(height: 24),
                           AnimatedBuilder(
                             animation: _tabController,
@@ -113,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildHeader(ThemeData theme) {
+  Widget _buildHeader() {
     final l = AppLocalizations.of(context)!;
     return Column(
       children: [
@@ -140,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildTabBar(ThemeData theme) {
+  Widget _buildTabBar() {
     final l = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
@@ -423,7 +422,7 @@ class _SignInForm extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                l.resetPasswordSent,
+                l.resetPasswordPrompt,
                 style: TextStyle(
                   fontSize: 13,
                   color: Theme.of(ctx)
@@ -453,12 +452,18 @@ class _SignInForm extends StatelessWidget {
                 final email = emailCtrl.text.trim();
                 if (email.isEmpty || !email.contains('@')) return;
                 Navigator.of(ctx).pop();
-                await context.read<AuthProvider>().resetPassword(email: email);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l.resetPasswordSent)),
-                  );
-                }
+                final auth = context.read<AuthProvider>();
+                await auth.resetPassword(email: email);
+                if (!context.mounted) return;
+                final error = auth.error;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(error != null
+                        ? friendlyError(error, l)
+                        : l.resetPasswordSent),
+                    backgroundColor: error != null ? Colors.redAccent : null,
+                  ),
+                );
               },
               style: FilledButton.styleFrom(
                 backgroundColor: GameOnBrand.saffron,
