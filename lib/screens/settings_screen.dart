@@ -14,6 +14,7 @@ import '../services/bug_report_service.dart';
 import '../services/places_service.dart';
 import '../utils/app_snackbar.dart';
 import '../widgets/game_on_logo.dart';
+import '../widgets/place_suggestion_row.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -453,41 +454,11 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
                   itemCount: _suggestions.length,
                   itemBuilder: (ctx, i) {
                     final s = _suggestions[i];
-                    return InkWell(
+                    return PlaceSuggestionRow(
+                      suggestion: s,
+                      originLat: _biasLat,
+                      originLng: _biasLng,
                       onTap: () => _onSuggestionTap(s),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
-                        child: Row(
-                          children: [
-                            Icon(Icons.place_outlined,
-                                size: 16,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.5)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  Text(s.mainText,
-                                      style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600)),
-                                  if (s.secondaryText.isNotEmpty)
-                                    Text(s.secondaryText,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: theme
-                                              .colorScheme.onSurface
-                                              .withValues(alpha: 0.5),
-                                        )),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                     );
                   },
                 ),

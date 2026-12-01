@@ -15,6 +15,7 @@ import '../services/places_service.dart';
 import '../utils/app_snackbar.dart';
 import '../utils/error_helpers.dart';
 import '../widgets/game_on_logo.dart';
+import '../widgets/place_suggestion_row.dart';
 import '../widgets/profile_highlights.dart';
 
 class CreateMatchScreen extends StatefulWidget {
@@ -636,44 +637,11 @@ class _LocationFieldState extends State<_LocationField> {
                 const BorderRadius.vertical(bottom: Radius.circular(8)),
             child: Column(
               children: _suggestions.map((s) {
-                return InkWell(
+                return PlaceSuggestionRow(
+                  suggestion: s,
+                  originLat: widget.biasLat,
+                  originLng: widget.biasLng,
                   onTap: () => _onSuggestionTap(s),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        Icon(Icons.place_outlined,
-                            size: 18,
-                            color: GameOnBrand.saffron
-                                .withValues(alpha: 0.7)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.mainText,
-                                style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (s.secondaryText.isNotEmpty)
-                                Text(
-                                  s.secondaryText,
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onSurface
-                                          .withValues(alpha: 0.5)),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 );
               }).toList(),
             ),

@@ -5,10 +5,16 @@ class PlaceSuggestion {
   final String mainText;
   final String secondaryText;
 
+  /// Straight-line distance from the autocomplete call's bias point, in
+  /// meters. Only present when the call included biasLat/biasLng — the
+  /// (New) Places API returns this for free, no extra request needed.
+  final int? distanceMeters;
+
   const PlaceSuggestion({
     required this.placeId,
     required this.mainText,
     required this.secondaryText,
+    this.distanceMeters,
   });
 }
 
@@ -55,16 +61,39 @@ class PlacesService {
       if (biasLat != null && biasLng != null) 'lng': '$biasLng',
     });
     if (body == null) return [];
-    final predictions = body['predictions'] as List<dynamic>? ?? [];
-    return predictions.map((p) {
+    final suggestions = body['suggestions'] as List<dynamic>? ?? [];
+    return suggestions.map((s) {
+      final prediction = s['placePrediction'] as Map<String, dynamic>? ?? {};
       final structured =
-          p['structured_formatting'] as Map<String, dynamic>? ?? {};
+          prediction['structuredFormat'] as Map<String, dynamic>? ?? {};
+      final mainText =
+          (structured['mainText'] as Map<String, dynamic>?)?['text'] as String?;
+      final secondaryText =
+          (structured['secondaryText'] as Map<String, dynamic>?)?['text'] as String?;
+      final fullText =
+          (prediction['text'] as Map<String, dynamic>?)?['text'] as String?;
       return PlaceSuggestion(
-        placeId: p['place_id'] as String? ?? '',
-        mainText: structured['main_text'] as String? ?? p['description'] as String? ?? '',
-        secondaryText: structured['secondary_text'] as String? ?? '',
+        placeId: prediction['placeId'] as String? ?? '',
+        mainText: mainText ?? fullText ?? '',
+        secondaryText: secondaryText ?? '',
+        distanceMeters: (prediction['distanceMeters'] as num?)?.toInt(),
       );
     }).where((s) => s.placeId.isNotEmpty).toList();
+  }
+
+  /// Returns [placeId]'s coordinates only — a minimal field-masked lookup
+  /// (cheaper than [getDetails]) used to compute a compass bearing toward
+  /// a suggestion before the user has selected it.
+  static Future<({double lat, double lng})?> getLocation(
+      String placeId) async {
+    final body = await _invoke({'action': 'location', 'place_id': placeId});
+    if (body == null) return null;
+    final loc = body['location'] as Map<String, dynamic>?;
+    if (loc == null) return null;
+    return (
+      lat: (loc['latitude'] as num).toDouble(),
+      lng: (loc['longitude'] as num).toDouble(),
+    );
   }
 
   /// Returns place details (name + coordinates) for [placeId].
