@@ -335,6 +335,12 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
   double? _selectedLng;
   bool _isSaving = false;
 
+  // Kept separate from _selectedLat/Lng (which get cleared while typing a
+  // new search) so an existing default location can still bias searches
+  // for a replacement one.
+  double? _biasLat;
+  double? _biasLng;
+
   @override
   void initState() {
     super.initState();
@@ -344,6 +350,8 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
       _selectedName = profile.defaultLocationName;
       _selectedLat = profile.defaultGeoLat;
       _selectedLng = profile.defaultGeoLng;
+      _biasLat = profile.defaultGeoLat;
+      _biasLng = profile.defaultGeoLng;
     }
   }
 
@@ -367,8 +375,12 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
     }
     _debounce = Timer(const Duration(milliseconds: 400), () async {
       setState(() => _searching = true);
-      final results =
-          await PlacesService.autocomplete(value, _sessionToken);
+      final results = await PlacesService.autocomplete(
+        value,
+        _sessionToken,
+        biasLat: _biasLat,
+        biasLng: _biasLng,
+      );
       if (mounted) {
         setState(() {
           _suggestions = results;

@@ -182,6 +182,8 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               controller: _locationController,
               isGpsFetching: _fetchingLocation,
               isGeoPinned: _geoLat != null,
+              biasLat: _geoLat,
+              biasLng: _geoLng,
               onPlaceSelected: (name, lat, lng) {
                 setState(() {
                   _locationController.text = name;
@@ -530,6 +532,8 @@ class _LocationField extends StatefulWidget {
   final TextEditingController controller;
   final bool isGpsFetching;
   final bool isGeoPinned;
+  final double? biasLat;
+  final double? biasLng;
   final void Function(String name, double lat, double lng) onPlaceSelected;
   final VoidCallback onGpsTapped;
   final VoidCallback onClear;
@@ -538,6 +542,8 @@ class _LocationField extends StatefulWidget {
     required this.controller,
     required this.isGpsFetching,
     required this.isGeoPinned,
+    this.biasLat,
+    this.biasLng,
     required this.onPlaceSelected,
     required this.onGpsTapped,
     required this.onClear,
@@ -567,8 +573,12 @@ class _LocationFieldState extends State<_LocationField> {
     }
     _debounce = Timer(const Duration(milliseconds: 400), () async {
       setState(() => _searching = true);
-      final results =
-          await PlacesService.autocomplete(value, _sessionToken);
+      final results = await PlacesService.autocomplete(
+        value,
+        _sessionToken,
+        biasLat: widget.biasLat,
+        biasLng: widget.biasLng,
+      );
       if (mounted) {
         setState(() {
           _suggestions = results;

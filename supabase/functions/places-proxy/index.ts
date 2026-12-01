@@ -38,6 +38,14 @@ Deno.serve(async (req: Request) => {
       const input = url.searchParams.get('input') ?? ''
       const sessiontoken = url.searchParams.get('sessiontoken') ?? ''
       const params = new URLSearchParams({ input, sessiontoken, key })
+      // Soft location bias (not a hard restriction) — ranks nearby results
+      // higher without hiding a correct match further away.
+      const lat = url.searchParams.get('lat')
+      const lng = url.searchParams.get('lng')
+      if (lat && lng) {
+        params.set('location', `${lat},${lng}`)
+        params.set('radius', '50000')
+      }
       googleUrl = `${GOOGLE_BASE}/place/autocomplete/json?${params}`
       break
     }

@@ -36,17 +36,23 @@ class PlacesService {
     }
   }
 
-  /// Returns autocomplete suggestions for [input].
+  /// Returns autocomplete suggestions for [input]. When [biasLat]/[biasLng]
+  /// are given, nearby results are ranked higher (soft bias, not a hard
+  /// restriction — a correct match further away still shows up).
   /// Returns empty list if the request fails.
   static Future<List<PlaceSuggestion>> autocomplete(
     String input,
-    String sessionToken,
-  ) async {
+    String sessionToken, {
+    double? biasLat,
+    double? biasLng,
+  }) async {
     if (input.trim().isEmpty) return [];
     final body = await _invoke({
       'action': 'autocomplete',
       'input': input,
       'sessiontoken': sessionToken,
+      if (biasLat != null && biasLng != null) 'lat': '$biasLat',
+      if (biasLat != null && biasLng != null) 'lng': '$biasLng',
     });
     if (body == null) return [];
     final predictions = body['predictions'] as List<dynamic>? ?? [];
