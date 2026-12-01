@@ -47,6 +47,13 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
   String? _selectedGroupId; // null = public
   Set<String> _allowedGenders = {}; // empty = unrestricted
 
+  // Search-ranking bias point — distinct from _geoLat/_geoLng (the actual
+  // selected match location). Starts from the profile's default location;
+  // falls back to a silent, best-effort live GPS fix when there isn't one,
+  // so location search is still ranked by proximity for a first-time user.
+  double? _biasLat;
+  double? _biasLng;
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +63,34 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
       _locationController.text = profile.defaultLocationName!;
       _geoLat = profile.defaultGeoLat;
       _geoLng = profile.defaultGeoLng;
+      _biasLat = _geoLat;
+      _biasLng = _geoLng;
+    } else {
+      _fetchBiasFromCurrentLocation();
+    }
+  }
+
+  Future<void> _fetchBiasFromCurrentLocation() async {
+    try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition(
+              desiredAccuracy: LocationAccuracy.medium)
+          .timeout(const Duration(seconds: 6));
+      if (mounted) {
+        setState(() {
+          _biasLat = pos.latitude;
+          _biasLng = pos.longitude;
+        });
+      }
+    } catch (_) {
+      // Silently ignore — this is just a ranking signal, not required.
     }
   }
 
@@ -75,6 +110,8 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
       setState(() {
         _geoLat = pos.latitude;
         _geoLng = pos.longitude;
+        _biasLat = pos.latitude;
+        _biasLng = pos.longitude;
       });
       // Fill the text field with a reverse-geocoded address if Places key available
       final address =
@@ -183,13 +220,15 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               controller: _locationController,
               isGpsFetching: _fetchingLocation,
               isGeoPinned: _geoLat != null,
-              biasLat: _geoLat,
-              biasLng: _geoLng,
+              biasLat: _biasLat,
+              biasLng: _biasLng,
               onPlaceSelected: (name, lat, lng) {
                 setState(() {
                   _locationController.text = name;
                   _geoLat = lat;
                   _geoLng = lng;
+                  _biasLat = lat;
+                  _biasLng = lng;
                 });
               },
               onGpsTapped: _fetchGeoLocation,
@@ -662,20 +701,7 @@ class _LocationFieldState extends State<_LocationField> {
         ),
       );
     }
-    // Show clear button when there's text and field is not pinned
-    if (widget.controller.text.isNotEmpty && !widget.isGeoPinned) {
-      return IconButton(
-        icon: Icon(Icons.close,
-            size: 18,
-            color: Theme.of(context)
-                .colorScheme
-                .onSurface
-                .withValues(alpha: 0.54)),
-        tooltip: AppLocalizations.of(context)!.clear,
-        onPressed: widget.onClear,
-      );
-    }
-    return IconButton(
+    final gpsButton = IconButton(
       icon: Icon(
         widget.isGeoPinned
             ? Icons.my_location_rounded
@@ -687,6 +713,25 @@ class _LocationFieldState extends State<_LocationField> {
           ? AppLocalizations.of(context)!.gpsPinned
           : AppLocalizations.of(context)!.pinGpsLocationHint,
       onPressed: widget.onGpsTapped,
+    );
+    // Clear button always available when there's text — even a pinned/
+    // prefilled default address needs to be easy to erase to type a new one.
+    if (widget.controller.text.isEmpty) return gpsButton;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: Icon(Icons.close,
+              size: 18,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.54)),
+          tooltip: AppLocalizations.of(context)!.clear,
+          onPressed: widget.onClear,
+        ),
+        gpsButton,
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -353,6 +354,34 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
       _selectedLng = profile.defaultGeoLng;
       _biasLat = profile.defaultGeoLat;
       _biasLng = profile.defaultGeoLng;
+    } else {
+      _fetchBiasFromCurrentLocation();
+    }
+  }
+
+  // Best-effort, silent — no saved default location yet, so bias this
+  // first-time search by the device's current position instead.
+  Future<void> _fetchBiasFromCurrentLocation() async {
+    try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition(
+              desiredAccuracy: LocationAccuracy.medium)
+          .timeout(const Duration(seconds: 6));
+      if (mounted) {
+        setState(() {
+          _biasLat = pos.latitude;
+          _biasLng = pos.longitude;
+        });
+      }
+    } catch (_) {
+      // Ignore — this is just a ranking signal, not required.
     }
   }
 
@@ -409,6 +438,8 @@ class _DefaultLocationDialogState extends State<_DefaultLocationDialog> {
       _selectedName = name;
       _selectedLat = details.lat;
       _selectedLng = details.lng;
+      _biasLat = details.lat;
+      _biasLng = details.lng;
     }
   }
 
