@@ -39,14 +39,15 @@ jobs:
       - run: flutter pub get
 
       # android/app/build.gradle.kts sets ndkVersion = flutter.ndkVersion,
-      # which this pinned Flutter version resolves to 25.0.5.1 — but GitHub's
-      # ubuntu-latest runner image no longer pre-installs that NDK revision,
-      # so the build fails with a bare Gradle error naming only the version
-      # number. Install it explicitly before building.
+      # which this pinned Flutter version (packages/flutter_tools/gradle/src/
+      # main/kotlin/FlutterExtension.kt) resolves to 28.2.13676358 — but
+      # GitHub's ubuntu-latest runner image no longer pre-installs that NDK
+      # revision, so the build fails with a bare Gradle error naming only
+      # the version number. Install it explicitly before building.
       - name: Install required Android NDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;25.0.5.1"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;28.2.13676358"
 
       - name: Build release APK
         run: |
